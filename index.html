@@ -1,0 +1,1013 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Grizzballs Pool Club — Tournament Tracker</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --black:      #080808;
+    --black2:     #0f0f0f;
+    --black3:     #161616;
+    --black4:     #1e1e1e;
+    --black5:     #262626;
+    --gold:       #b8952a;
+    --gold-light: #d4af4a;
+    --gold-bright:#f0cc6a;
+    --gold-dim:   #7a621a;
+    --gold-pale:  #e8d898;
+    --tan:        #c8aa7a;
+    --tan-dark:   #8a7050;
+    --white:      #f5f0e8;
+    --white-dim:  #b0a898;
+    --white-faint:#504840;
+    --red:        #8b2020;
+    --red-light:  #c0392b;
+    --radius:     6px;
+    --radius-lg:  12px;
+    --border:     rgba(184,149,42,0.2);
+    --border-mid: rgba(184,149,42,0.4);
+    --border-hi:  rgba(184,149,42,0.7);
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--black);
+    color: var(--white);
+    min-height: 100vh;
+    background-image:
+      radial-gradient(ellipse at 50% 0%, rgba(184,149,42,0.07) 0%, transparent 55%),
+      radial-gradient(ellipse at 50% 100%, rgba(184,149,42,0.04) 0%, transparent 50%);
+  }
+
+  /* ── Header ── */
+  header {
+    background: var(--black2);
+    border-bottom: 1px solid var(--border-mid);
+    padding: 0 2rem;
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+    height: 70px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .logo-img {
+    height: 52px;
+    width: 52px;
+    object-fit: contain;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .logo-text {
+    display: flex;
+    flex-direction: column;
+    line-height: 1;
+  }
+  .logo-main {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.5rem;
+    font-weight: 900;
+    color: var(--gold-light);
+    letter-spacing: 1px;
+  }
+  .logo-sub {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--tan-dark);
+    margin-top: 2px;
+  }
+
+  .header-divider {
+    width: 1px;
+    height: 32px;
+    background: var(--border);
+    margin: 0 0.25rem;
+  }
+
+  nav { display: flex; gap: 3px; margin-left: auto; }
+  nav button {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.68rem;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    background: none;
+    border: 1px solid transparent;
+    color: var(--white-dim);
+    padding: 7px 14px;
+    border-radius: var(--radius);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  nav button:hover { color: var(--gold-light); border-color: var(--border); }
+  nav button.active {
+    background: rgba(184,149,42,0.1);
+    border-color: var(--border-mid);
+    color: var(--gold-bright);
+  }
+
+  /* ── Layout ── */
+  main { max-width: 1100px; margin: 0 auto; padding: 2rem 1.5rem; }
+  .page { display: none; }
+  .page.active { display: block; }
+
+  /* ── Section header ── */
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+  }
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: var(--gold-light);
+  }
+  .section-line {
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(to right, var(--border-mid), transparent);
+  }
+
+  /* ── Cards ── */
+  .card {
+    background: var(--black2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 1.5rem;
+    margin-bottom: 1.25rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 1px;
+    background: linear-gradient(to right, transparent, var(--gold-dim), transparent);
+  }
+
+  .card-title {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.68rem;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--tan-dark);
+    margin-bottom: 1.25rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+  .card-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* ── Forms ── */
+  .form-row { display: flex; gap: 0.75rem; flex-wrap: wrap; }
+  .form-group { display: flex; flex-direction: column; gap: 6px; flex: 1; min-width: 140px; }
+  label {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--white-faint);
+  }
+
+  input, select {
+    background: var(--black3);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: var(--radius);
+    color: var(--white);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.92rem;
+    padding: 10px 12px;
+    transition: border-color 0.15s;
+    outline: none;
+    width: 100%;
+  }
+  input::placeholder { color: var(--white-faint); }
+  input:focus, select:focus { border-color: var(--gold-dim); }
+  select option { background: var(--black3); }
+
+  .btn {
+    font-family: 'DM Mono', monospace;
+    letter-spacing: 2px;
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    border: none;
+    padding: 11px 22px;
+    border-radius: var(--radius);
+    cursor: pointer;
+    transition: all 0.15s;
+    white-space: nowrap;
+  }
+  .btn-primary {
+    background: var(--gold);
+    color: var(--black);
+    font-weight: 500;
+  }
+  .btn-primary:hover { background: var(--gold-light); }
+  .btn-ghost {
+    background: transparent;
+    color: var(--gold);
+    border: 1px solid var(--border-mid);
+  }
+  .btn-ghost:hover { background: rgba(184,149,42,0.08); border-color: var(--border-hi); }
+  .btn-danger {
+    background: transparent;
+    color: var(--red-light);
+    border: 1px solid rgba(192,57,43,0.25);
+    font-size: 0.65rem;
+    padding: 6px 10px;
+    letter-spacing: 1px;
+  }
+  .btn-danger:hover { background: rgba(192,57,43,0.1); }
+
+  /* ── Rankings ── */
+  .rankings-grid { display: flex; flex-direction: column; gap: 0.5rem; }
+
+  .rank-row {
+    display: grid;
+    grid-template-columns: 48px 1fr 110px 130px 80px 50px;
+    align-items: center;
+    gap: 1rem;
+    padding: 14px 16px;
+    background: var(--black3);
+    border-radius: var(--radius);
+    border: 1px solid transparent;
+    transition: all 0.15s;
+    position: relative;
+  }
+  .rank-row:hover { background: var(--black4); border-color: var(--border); }
+  .rank-row.rank-1 {
+    border-color: var(--gold-dim);
+    background: rgba(184,149,42,0.07);
+  }
+  .rank-row.rank-2 {
+    border-color: rgba(160,160,160,0.25);
+    background: rgba(160,160,160,0.03);
+  }
+  .rank-row.rank-3 {
+    border-color: rgba(160,110,60,0.3);
+    background: rgba(160,110,60,0.04);
+  }
+
+  .rank-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: var(--white-faint);
+    text-align: center;
+  }
+  .rank-1 .rank-num { color: var(--gold-light); }
+  .rank-2 .rank-num { color: #a0a0a0; }
+  .rank-3 .rank-num { color: #a06e3c; }
+
+  .player-name { font-size: 0.98rem; font-weight: 500; color: var(--white); }
+  .player-meta {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--white-faint);
+    margin-top: 2px;
+  }
+
+  .rating-bar-bg {
+    height: 4px;
+    background: rgba(255,255,255,0.05);
+    border-radius: 2px;
+    overflow: hidden;
+    margin-top: 5px;
+  }
+  .rating-bar-fill {
+    height: 100%;
+    border-radius: 2px;
+    background: linear-gradient(to right, var(--gold-dim), var(--gold-bright));
+    transition: width 0.5s ease;
+  }
+
+  .rating-val {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.35rem;
+    font-weight: 700;
+    color: var(--gold-light);
+    text-align: right;
+    letter-spacing: 0.5px;
+  }
+  .rank-1 .rating-val { color: var(--gold-bright); }
+
+  .wl {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.75rem;
+    text-align: center;
+    color: var(--white-dim);
+  }
+  .wl .w { color: var(--gold-light); }
+  .wl .sep { color: var(--white-faint); margin: 0 2px; }
+  .wl .l { color: var(--red-light); }
+
+  /* ── Match log ── */
+  .match-log { display: flex; flex-direction: column; gap: 0.5rem; }
+  .match-item {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr auto;
+    align-items: center;
+    gap: 1rem;
+    padding: 11px 14px;
+    background: var(--black3);
+    border-radius: var(--radius);
+    border-left: 2px solid var(--gold-dim);
+  }
+  .match-winner { font-weight: 500; font-size: 0.92rem; }
+  .match-loser { color: var(--white-faint); font-size: 0.92rem; }
+  .match-arrow {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.68rem;
+    letter-spacing: 2px;
+    color: var(--white-faint);
+  }
+  .match-meta {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--white-faint);
+    text-align: right;
+    white-space: nowrap;
+  }
+  .delta-pos { color: var(--gold-light); font-size: 0.68rem; font-family: 'DM Mono', monospace; }
+  .delta-neg { color: var(--red-light); font-size: 0.68rem; font-family: 'DM Mono', monospace; }
+
+  /* ── Hill ── */
+  .hill-display { text-align: center; padding: 0.5rem 0 1rem; }
+  .hill-throne {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding: 20px 40px;
+    background: rgba(184,149,42,0.07);
+    border: 1px solid var(--border-mid);
+    border-radius: var(--radius-lg);
+    position: relative;
+    margin-bottom: 0.5rem;
+  }
+  .hill-throne::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 10%; right: 10%;
+    height: 1px;
+    background: linear-gradient(to right, transparent, var(--gold), transparent);
+  }
+  .hill-crown { font-size: 2rem; line-height: 1; }
+  .hill-king-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: var(--gold-bright);
+    letter-spacing: 1px;
+  }
+  .hill-streak {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 2px;
+    color: var(--tan);
+    text-transform: uppercase;
+  }
+  .hill-empty { color: var(--white-faint); font-style: italic; font-size: 0.9rem; }
+
+  .queue-list { display: flex; flex-direction: column; gap: 0.5rem; max-width: 420px; margin: 0 auto; }
+  .queue-item {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 10px 14px;
+    background: var(--black3);
+    border-radius: var(--radius);
+    border: 1px solid transparent;
+  }
+  .queue-pos {
+    font-family: 'Playfair Display', serif;
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--white-faint);
+    width: 22px;
+    text-align: center;
+  }
+  .queue-name { flex: 1; font-size: 0.92rem; }
+  .queue-rating { font-family: 'DM Mono', monospace; font-size: 0.72rem; color: var(--gold); }
+
+  /* ── Match controls ── */
+  .match-vs { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
+  .vs-divider {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: var(--white-faint);
+    flex-shrink: 0;
+    padding: 0 4px;
+    margin-top: 22px;
+  }
+
+  /* ── Stats ── */
+  .stats-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 1.5rem; }
+  .stat-box {
+    background: var(--black3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.1rem 1.25rem;
+  }
+  .stat-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.62rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--white-faint);
+    margin-bottom: 4px;
+  }
+  .stat-val {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.9rem;
+    font-weight: 700;
+    color: var(--gold-light);
+  }
+  .stat-sub { font-size: 0.75rem; color: var(--white-dim); margin-top: 2px; }
+
+  .player-detail-grid { display: flex; flex-direction: column; gap: 0.4rem; }
+  .detail-row {
+    display: grid;
+    grid-template-columns: 1fr 80px 70px 70px 80px;
+    gap: 1rem;
+    padding: 10px 14px;
+    background: var(--black3);
+    border-radius: var(--radius);
+    align-items: center;
+    font-size: 0.88rem;
+  }
+  .detail-row.header {
+    background: none;
+    padding: 4px 14px;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.62rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--white-faint);
+  }
+
+  /* ── Empty states ── */
+  .empty {
+    text-align: center;
+    padding: 2.5rem 1rem;
+    color: var(--white-faint);
+    font-style: italic;
+    font-size: 0.88rem;
+  }
+  .empty strong {
+    display: block;
+    font-family: 'Playfair Display', serif;
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--white-dim);
+    font-style: normal;
+    margin-bottom: 4px;
+  }
+
+  /* ── Ornament divider ── */
+  .ornament {
+    text-align: center;
+    color: var(--gold-dim);
+    font-size: 0.8rem;
+    letter-spacing: 8px;
+    margin: 0.5rem 0 1rem;
+  }
+
+  /* ── Toast ── */
+  #toast {
+    position: fixed;
+    bottom: 1.5rem;
+    left: 50%;
+    transform: translateX(-50%) translateY(60px);
+    background: var(--black2);
+    border: 1px solid var(--border-mid);
+    color: var(--gold-pale);
+    padding: 10px 22px;
+    border-radius: var(--radius);
+    font-size: 0.78rem;
+    font-family: 'DM Mono', monospace;
+    letter-spacing: 1px;
+    transition: transform 0.25s ease;
+    z-index: 999;
+    pointer-events: none;
+    white-space: nowrap;
+  }
+  #toast.show { transform: translateX(-50%) translateY(0); }
+
+  /* ── Hill match buttons ── */
+  .hill-btns { display: flex; gap: 0.75rem; flex-wrap: wrap; align-items: center; }
+
+  .save-btns { display: flex; gap: 6px; flex-shrink: 0; }
+  .btn-save, .btn-load {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    padding: 7px 12px;
+    border-radius: var(--radius);
+    cursor: pointer;
+    transition: all 0.15s;
+    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    border: 1px solid var(--border-mid);
+    background: rgba(184,149,42,0.08);
+    color: var(--gold-light);
+    text-decoration: none;
+  }
+  .btn-save:hover, .btn-load:hover { background: rgba(184,149,42,0.18); border-color: var(--border-hi); color: var(--gold-bright); }
+
+  @media (max-width: 700px) {
+    .rank-row { grid-template-columns: 38px 1fr 80px 90px; }
+    .rank-row .wl { display: none; }
+    .rank-row .player-meta { display: none; }
+    nav button { padding: 6px 8px; font-size: 0.6rem; letter-spacing: 1px; }
+    .logo-main { font-size: 1.2rem; }
+    .logo-sub { display: none; }
+    .detail-row { grid-template-columns: 1fr 70px 60px 60px; }
+    .detail-row > *:last-child { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <img class="logo-img" src="/mnt/user-data/uploads/0.png" alt="Grizzballs Logo" onerror="this.style.display='none'">
+  <div class="logo-text">
+    <div class="logo-main">Grizzballs</div>
+    <div class="logo-sub">Pool Club · Oakland University</div>
+  </div>
+  <div class="header-divider"></div>
+  <nav>
+    <button class="active" onclick="showPage('rankings',this)">Rankings</button>
+    <button onclick="showPage('match',this)">Log Match</button>
+    <button onclick="showPage('hill',this)">King of Hill</button>
+    <button onclick="showPage('stats',this)">Stats</button>
+    <button onclick="showPage('players',this)">Players</button>
+  </nav>
+  <div class="header-divider"></div>
+  <div class="save-btns">
+    <button class="btn btn-save" onclick="exportData()" title="Save all data to a file">💾 Save</button>
+    <label class="btn btn-load" title="Load data from a saved file">📂 Load<input type="file" accept=".json" onchange="importData(event)" style="display:none"></label>
+  </div>
+</header>
+
+<main>
+
+  <!-- RANKINGS -->
+  <div id="page-rankings" class="page active">
+    <div class="section-header">
+      <div class="section-title">Player Rankings</div>
+      <div class="section-line"></div>
+    </div>
+    <div class="rankings-grid" id="rankings-list">
+      <div class="empty"><strong>No Players Yet</strong>Add players in the Players tab to get started.</div>
+    </div>
+  </div>
+
+  <!-- LOG MATCH -->
+  <div id="page-match" class="page">
+    <div class="section-header">
+      <div class="section-title">Log a Match</div>
+      <div class="section-line"></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Record Result</div>
+      <div class="match-vs">
+        <div class="form-group">
+          <label>Winner</label>
+          <select id="match-winner"></select>
+        </div>
+        <div class="vs-divider">def.</div>
+        <div class="form-group">
+          <label>Loser</label>
+          <select id="match-loser"></select>
+        </div>
+      </div>
+      <div style="margin-top:1.25rem;">
+        <button class="btn btn-primary" onclick="logMatch()">Record Result</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Match History</div>
+      <div class="match-log" id="match-log">
+        <div class="empty"><strong>No Matches Yet</strong>Record your first match above.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- KING OF THE HILL -->
+  <div id="page-hill" class="page">
+    <div class="section-header">
+      <div class="section-title">King of the Hill</div>
+      <div class="section-line"></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Current King</div>
+      <div class="hill-display" id="hill-king">
+        <div class="hill-empty">No king yet — play to claim the throne!</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Challenger Queue</div>
+      <div style="margin-bottom:1rem;display:flex;gap:0.75rem;flex-wrap:wrap;align-items:flex-end;">
+        <div class="form-group" style="flex:1;min-width:160px;">
+          <label>Add to Queue</label>
+          <select id="hill-add-select"></select>
+        </div>
+        <button class="btn btn-ghost" onclick="addToQueue()">Join Queue</button>
+      </div>
+      <div class="queue-list" id="hill-queue">
+        <div class="empty"><strong>Queue Empty</strong>Add challengers above.</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Play Hill Match</div>
+      <p style="color:var(--white-faint);font-size:0.82rem;margin-bottom:1rem;font-family:'DM Mono',monospace;letter-spacing:0.5px;">King faces top challenger. Winner stays, loser goes to back of queue.</p>
+      <div class="hill-btns">
+        <button class="btn btn-primary" onclick="playHillMatch(true)">👑 King Wins</button>
+        <button class="btn btn-ghost" onclick="playHillMatch(false)">🎱 Challenger Wins</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- STATS -->
+  <div id="page-stats" class="page">
+    <div class="section-header">
+      <div class="section-title">Tournament Stats</div>
+      <div class="section-line"></div>
+    </div>
+    <div class="stats-grid" id="overview-stats"></div>
+    <div class="card">
+      <div class="card-title">Player Breakdown</div>
+      <div class="player-detail-grid" id="player-detail">
+        <div class="empty"><strong>No Data Yet</strong>Play some matches first.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PLAYERS -->
+  <div id="page-players" class="page">
+    <div class="section-header">
+      <div class="section-title">Players</div>
+      <div class="section-line"></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Add Player</div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Player Name</label>
+          <input type="text" id="player-name" placeholder="e.g. Dave" maxlength="30" onkeydown="if(event.key==='Enter')addPlayer()">
+        </div>
+        <div style="display:flex;align-items:flex-end;">
+          <button class="btn btn-primary" onclick="addPlayer()">Add Player</button>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">All Players</div>
+      <div id="player-list">
+        <div class="empty"><strong>No Players</strong>Add your first player above.</div>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<div id="toast"></div>
+
+<script>
+const DEFAULT_RATING = 500;
+const MIN_RATING = 100;
+const MAX_RATING = 900;
+const K_BASE = 48;
+
+let state = {
+  players: {},
+  matches: [],
+  hill: { king: null, kingStreak: 0, queue: [] },
+  nextId: 1
+};
+
+function save() { try { localStorage.setItem('grizzballs', JSON.stringify(state)); } catch(e){} }
+function load() { try { const d = localStorage.getItem('grizzballs'); if (d) state = JSON.parse(d); } catch(e){} }
+
+function expectedScore(rA, rB) { return 1 / (1 + Math.pow(10, (rB - rA) / 400)); }
+
+function kFactor(rating, gamesPlayed) {
+  if (gamesPlayed < 8) return K_BASE * 1.8;
+  if (gamesPlayed < 20) return K_BASE * 1.2;
+  if (rating > 750 || rating < 200) return K_BASE * 0.7;
+  return K_BASE;
+}
+
+function clamp(v) { return Math.max(MIN_RATING, Math.min(MAX_RATING, Math.round(v))); }
+
+function applyMatch(winnerId, loserId) {
+  const w = state.players[winnerId];
+  const l = state.players[loserId];
+  const wGames = w.wins + w.losses;
+  const lGames = l.wins + l.losses;
+  const exp = expectedScore(w.rating, l.rating);
+  const kW = kFactor(w.rating, wGames);
+  const kL = kFactor(l.rating, lGames);
+  const wDelta = clamp(w.rating + kW * (1 - exp)) - w.rating;
+  const lDelta = clamp(l.rating + kL * (0 - (1 - exp))) - l.rating;
+  const wRatingBefore = w.rating;
+  const lRatingBefore = l.rating;
+  w.rating = clamp(w.rating + wDelta);
+  l.rating = clamp(l.rating + lDelta);
+  w.wins++;
+  w.streak = Math.max(0, (w.streak || 0)) + 1;
+  l.losses++;
+  l.streak = 0;
+  state.matches.unshift({ winner: winnerId, loser: loserId, wRatingBefore, lRatingBefore, wDelta, lDelta, ts: Date.now() });
+  return { wDelta, lDelta };
+}
+
+function addPlayer() {
+  const inp = document.getElementById('player-name');
+  const name = inp.value.trim();
+  if (!name) { toast('Enter a player name.'); return; }
+  if (Object.values(state.players).find(p => p.name.toLowerCase() === name.toLowerCase())) { toast('That name already exists.'); return; }
+  const id = String(state.nextId++);
+  state.players[id] = { name, rating: DEFAULT_RATING, wins: 0, losses: 0, streak: 0 };
+  inp.value = '';
+  save(); toast(`${name} added — Rating: ${DEFAULT_RATING}`); renderAll();
+}
+
+function removePlayer(id) {
+  const p = state.players[id];
+  if (!p) return;
+  if (state.hill.king === id) { state.hill.king = null; state.hill.kingStreak = 0; }
+  state.hill.queue = state.hill.queue.filter(q => q !== id);
+  delete state.players[id];
+  save(); renderAll();
+}
+
+function logMatch() {
+  const wId = document.getElementById('match-winner').value;
+  const lId = document.getElementById('match-loser').value;
+  if (!wId || !lId) { toast('Select both players.'); return; }
+  if (wId === lId) { toast('Players must be different.'); return; }
+  const { wDelta } = applyMatch(wId, lId);
+  save(); toast(`Recorded — +${wDelta} pts for ${state.players[wId].name}`); renderAll();
+}
+
+function addToQueue() {
+  const id = document.getElementById('hill-add-select').value;
+  if (!id) { toast('Select a player.'); return; }
+  if (state.hill.king === id) { toast('That player is already the King!'); return; }
+  if (state.hill.queue.includes(id)) { toast('Already in queue.'); return; }
+  state.hill.queue.push(id);
+  save(); renderHill();
+}
+
+function removeFromQueue(id) {
+  state.hill.queue = state.hill.queue.filter(q => q !== id);
+  save(); renderHill();
+}
+
+function playHillMatch(kingWins) {
+  if (!state.hill.king) {
+    if (state.hill.queue.length < 1) { toast('Add players to the queue first.'); return; }
+    if (state.hill.queue.length < 2) {
+      state.hill.king = state.hill.queue.shift();
+      state.hill.kingStreak = 0;
+      save(); renderHill(); toast(`${state.players[state.hill.king].name} is the first King!`); return;
+    }
+  }
+  if (!state.hill.king) { toast('No King on the hill!'); return; }
+  if (state.hill.queue.length === 0) { toast('No challengers in queue!'); return; }
+
+  const kingId = state.hill.king;
+  const challengerId = state.hill.queue[0];
+  const winnerId = kingWins ? kingId : challengerId;
+  const loserId = kingWins ? challengerId : kingId;
+  applyMatch(winnerId, loserId);
+
+  if (kingWins) {
+    state.hill.queue.shift();
+    state.hill.queue.push(challengerId);
+    state.hill.kingStreak++;
+    toast(`👑 ${state.players[kingId].name} defends! Streak: ${state.hill.kingStreak}`);
+  } else {
+    state.hill.queue.shift();
+    state.hill.queue.push(kingId);
+    state.hill.king = challengerId;
+    state.hill.kingStreak = 1;
+    toast(`🎱 ${state.players[challengerId].name} takes the hill!`);
+  }
+  save(); renderAll();
+}
+
+function sortedPlayers() {
+  return Object.entries(state.players).sort((a,b) => b[1].rating - a[1].rating);
+}
+
+function renderRankings() {
+  const el = document.getElementById('rankings-list');
+  const sorted = sortedPlayers();
+  if (!sorted.length) { el.innerHTML = '<div class="empty"><strong>No Players Yet</strong>Add players in the Players tab.</div>'; return; }
+  el.innerHTML = sorted.map(([id, p], i) => {
+    const gp = p.wins + p.losses;
+    const pct = ((p.rating - MIN_RATING) / (MAX_RATING - MIN_RATING)) * 100;
+    const wr = gp ? Math.round(p.wins / gp * 100) : '—';
+    const streak = p.streak >= 2 ? ` · 🔥${p.streak}` : '';
+    const medal = i === 0 ? '👑' : i === 1 ? '🥈' : i === 2 ? '🥉' : '';
+    return `<div class="rank-row ${i<3?'rank-'+(i+1):''}">
+      <div class="rank-num">${medal || (i+1)}</div>
+      <div>
+        <div class="player-name">${esc(p.name)}</div>
+        <div class="player-meta">${gp} match${gp!==1?'es':''}${streak} · ${wr}${wr!=='—'?'% win':''}</div>
+      </div>
+      <div>
+        <div class="rating-bar-bg"><div class="rating-bar-fill" style="width:${pct}%"></div></div>
+      </div>
+      <div class="rating-val">${p.rating}</div>
+      <div class="wl"><span class="w">${p.wins}W</span><span class="sep">/</span><span class="l">${p.losses}L</span></div>
+      <button class="btn btn-danger" onclick="removePlayer('${id}')">✕</button>
+    </div>`;
+  }).join('');
+}
+
+function renderMatchLog() {
+  const el = document.getElementById('match-log');
+  if (!state.matches.length) { el.innerHTML = '<div class="empty"><strong>No Matches Yet</strong>Record your first match above.</div>'; return; }
+  el.innerHTML = state.matches.slice(0, 60).map(m => {
+    const w = state.players[m.winner];
+    const l = state.players[m.loser];
+    if (!w || !l) return '';
+    const date = new Date(m.ts).toLocaleDateString('en-US', { month:'short', day:'numeric', hour:'2-digit', minute:'2-digit' });
+    return `<div class="match-item">
+      <div><div class="match-winner">${esc(w.name)}</div><span class="delta-pos">+${m.wDelta} (${m.wRatingBefore}→${m.wRatingBefore+m.wDelta})</span></div>
+      <div class="match-arrow">DEF</div>
+      <div><div class="match-loser">${esc(l.name)}</div><span class="delta-neg">${m.lDelta} (${m.lRatingBefore}→${m.lRatingBefore+m.lDelta})</span></div>
+      <div class="match-meta">${date}</div>
+    </div>`;
+  }).join('');
+}
+
+function renderSelectMenus() {
+  const players = sortedPlayers();
+  const opts = players.map(([id,p]) => `<option value="${id}">${esc(p.name)} (${p.rating})</option>`).join('');
+  const empty = '<option value="">— Select player —</option>';
+  ['match-winner','match-loser','hill-add-select'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.innerHTML = empty + opts;
+  });
+}
+
+function renderHill() {
+  const kingEl = document.getElementById('hill-king');
+  const queueEl = document.getElementById('hill-queue');
+  if (state.hill.king && state.players[state.hill.king]) {
+    const k = state.players[state.hill.king];
+    kingEl.innerHTML = `<div class="hill-throne">
+      <div class="hill-crown">👑</div>
+      <div class="hill-king-name">${esc(k.name)}</div>
+      <div class="hill-streak">Rating: ${k.rating} &nbsp;·&nbsp; ${state.hill.kingStreak} Defense${state.hill.kingStreak!==1?'s':''}</div>
+    </div>`;
+  } else {
+    kingEl.innerHTML = '<div class="hill-empty">No king yet — play to claim the throne!</div>';
+  }
+  if (!state.hill.queue.length) {
+    queueEl.innerHTML = '<div class="empty"><strong>Queue Empty</strong>Add challengers above.</div>';
+  } else {
+    queueEl.innerHTML = state.hill.queue.map((id, i) => {
+      const p = state.players[id];
+      if (!p) return '';
+      return `<div class="queue-item">
+        <div class="queue-pos">${i+1}</div>
+        <div class="queue-name">${esc(p.name)}</div>
+        <div class="queue-rating">${p.rating}</div>
+        <button class="btn btn-danger" onclick="removeFromQueue('${id}')">Remove</button>
+      </div>`;
+    }).join('');
+  }
+}
+
+function renderStats() {
+  const players = Object.values(state.players);
+  const totalMatches = state.matches.length;
+  const topPlayer = sortedPlayers()[0];
+  const mostWins = [...players].sort((a,b)=>b.wins-a.wins)[0];
+  const avgRating = players.length ? Math.round(players.reduce((s,p)=>s+p.rating,0)/players.length) : '—';
+
+  document.getElementById('overview-stats').innerHTML = `
+    <div class="stat-box"><div class="stat-label">Total Matches</div><div class="stat-val">${totalMatches}</div></div>
+    <div class="stat-box"><div class="stat-label">Players</div><div class="stat-val">${players.length}</div></div>
+    <div class="stat-box"><div class="stat-label">Avg Rating</div><div class="stat-val">${avgRating}</div></div>
+    <div class="stat-box"><div class="stat-label">Top Rated</div><div class="stat-val" style="font-size:1.2rem">${topPlayer ? esc(topPlayer[1].name) : '—'}</div>${topPlayer?`<div class="stat-sub">${topPlayer[1].rating} pts</div>`:''}</div>
+    <div class="stat-box"><div class="stat-label">Most Wins</div><div class="stat-val" style="font-size:1.2rem">${mostWins ? esc(mostWins.name) : '—'}</div>${mostWins?`<div class="stat-sub">${mostWins.wins} wins</div>`:''}</div>
+  `;
+
+  const detailEl = document.getElementById('player-detail');
+  const sorted = sortedPlayers();
+  if (!sorted.length) { detailEl.innerHTML = '<div class="empty"><strong>No Data Yet</strong>Play some matches first.</div>'; return; }
+  detailEl.innerHTML = `<div class="detail-row header"><span>Player</span><span>Rating</span><span>Wins</span><span>Losses</span><span>Win %</span></div>` +
+    sorted.map(([id,p]) => {
+      const gp = p.wins + p.losses;
+      const wr = gp ? (p.wins/gp*100).toFixed(1)+'%' : '—';
+      return `<div class="detail-row">
+        <div>${esc(p.name)}</div>
+        <div style="font-family:'DM Mono',monospace;color:var(--gold-light)">${p.rating}</div>
+        <div style="color:var(--gold-light);font-family:'DM Mono',monospace">${p.wins}</div>
+        <div style="color:var(--red-light);font-family:'DM Mono',monospace">${p.losses}</div>
+        <div style="font-family:'DM Mono',monospace;color:var(--white-dim)">${wr}</div>
+      </div>`;
+    }).join('');
+}
+
+function renderPlayerList() {
+  const el = document.getElementById('player-list');
+  const sorted = sortedPlayers();
+  if (!sorted.length) { el.innerHTML = '<div class="empty"><strong>No Players</strong>Add your first player above.</div>'; return; }
+  el.innerHTML = `<div style="display:flex;flex-direction:column;gap:0.4rem;">` +
+    sorted.map(([id,p]) => `
+      <div style="display:flex;align-items:center;gap:1rem;padding:10px 14px;background:var(--black3);border-radius:var(--radius);border:1px solid transparent;">
+        <div style="flex:1;font-weight:500">${esc(p.name)}</div>
+        <div style="font-family:'DM Mono',monospace;font-size:0.75rem;color:var(--gold)">${p.rating} pts</div>
+        <div style="font-family:'DM Mono',monospace;font-size:0.72rem;color:var(--white-faint)">${p.wins}W / ${p.losses}L</div>
+        <button class="btn btn-danger" onclick="removePlayer('${id}')">Remove</button>
+      </div>`).join('') + '</div>';
+}
+
+function renderAll() {
+  renderRankings(); renderMatchLog(); renderSelectMenus(); renderHill(); renderStats(); renderPlayerList();
+}
+
+function showPage(name, btn) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+  document.getElementById('page-'+name).classList.add('active');
+  if (btn) btn.classList.add('active');
+}
+
+function esc(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+let toastTimer;
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
+}
+
+function exportData() {
+  const filename = `grizzballs-${new Date().toISOString().slice(0,10)}.json`;
+  const json = JSON.stringify(state, null, 2);
+  const blob = new Blob([json], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = filename; a.click();
+  URL.revokeObjectURL(url);
+  toast(`Saved as ${filename}`);
+}
+
+function importData(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      const loaded = JSON.parse(e.target.result);
+      if (!loaded.players || !loaded.matches) throw new Error('Invalid file');
+      state = loaded;
+      save();
+      renderAll();
+      toast(`Loaded ${Object.keys(state.players).length} players & ${state.matches.length} matches`);
+    } catch(err) {
+      toast('Error: invalid save file.');
+    }
+    event.target.value = '';
+  };
+  reader.readAsText(file);
+}
+
+load();
+renderAll();
+</script>
+</body>
+</html>
